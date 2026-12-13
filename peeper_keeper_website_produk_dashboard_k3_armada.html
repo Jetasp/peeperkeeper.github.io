@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peeper Keeper — Dual-Sensor Anti-Microsleep Safety System & Dashboard K3</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            pk: {
+              navy: '#0E294B',
+              navyLight: '#173B68',
+              teal: '#2B7A78',
+              cyan: '#1E6091',
+              mint: '#8AC926',
+              sage: '#38A3A5',
+              slateBg: '#F4F7FA',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    @keyframes hapticVibrate {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-3px) rotate(-1deg); }
+      40% { transform: translateX(3px) rotate(1deg); }
+      60% { transform: translateX(-3px) rotate(-1deg); }
+      80% { transform: translateX(3px) rotate(1deg); }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 2s infinite;
+    }
+    .animate-vibrate {
+      animation: hapticVibrate 0.25s infinite;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F4F7FA; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="bg-pk-slateBg text-slate-800 font-sans antialiased selection:bg-pk-teal selection:text-white">
+
+  <!-- ==================== STICKY NAVBAR & MODE SWITCHER ==================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between h-auto py-3 md:h-20 gap-3">
+        
+        <!-- Brand Logo -->
+        <a href="#beranda" onclick="switchView('website')" class="flex items-center gap-3 group">
+          <div class="relative w-11 h-11 rounded-xl bg-pk-navy flex items-center justify-center shadow-md group-hover:bg-pk-cyan transition-colors">
+            <!-- Custom Eye + Shield SVG Logo -->
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" class="text-pk-mint" stroke="currentColor" />
+              <path d="M2 12s3.5-5 10-5 10 5 10 5-3.5 5-10 5-10-5-10-5z" stroke="white" />
+              <circle cx="12" cy="12" r="2.5" fill="#8AC926" stroke="none" />
+            </svg>
+            <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-pk-mint border-2 border-white"></span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="font-display font-extrabold text-xl tracking-tight text-pk-navy">Peeper<span class="text-pk-teal">Keeper</span></span>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pk-mint/20 text-pk-navy">B2B Safety</span>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium leading-tight">Dual-Sensor Anti-Microsleep System</p>
+          </div>
+        </a>
+
+        <!-- Anchor Links (Visible when Website View is active) -->
+        <nav id="website-nav-links" class="hidden xl:flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <a href="#beranda" class="hover:text-pk-teal transition-colors">Beranda</a>
+          <a href="#solusi" class="hover:text-pk-teal transition-colors">Keunggulan</a>
+          <a href="#cara-kerja" class="hover:text-pk-teal transition-colors">Simulasi Sensor</a>
+          <a href="#spesifikasi" class="hover:text-pk-teal transition-colors">Perangkat</a>
+          <a href="#paket-b2b" class="hover:text-pk-teal transition-colors">Paket & Pilot</a>
+          <a href="#news" class="hover:text-pk-teal transition-colors flex items-center gap-1">
+            Berita K3
+            <span class="w-1.5 h-1.5 rounded-full bg-pk-mint"></span>
+          </a>
+        </nav>
+
+        <!-- Dual Mode Switcher (Website vs Dashboard K3) -->
+        <div class="flex items-center bg-pk-slateBg p-1 rounded-xl border border-slate-200 shadow-inner">
+          <button id="btn-mode-website" onclick="switchView('website')" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-pk-navy text-white shadow-sm">
+            <i data-lucide="globe" class="w-4 h-4 text-pk-mint"></i>
+            <span>Website & Produk</span>
+          </button>
+          <button id="btn-mode-dashboard" onclick="switchView('dashboard')" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-pk-navy">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-pk-teal"></i>
+            <span>Live Dashboard K3</span>
+            <span class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-extrabold bg-pk-mint/25 text-pk-navy rounded-md">24 Truk</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: WEBSITE RESMI & PRODUK ==================== -->
+  <main id="view-website" class="block">
+
+    <!-- HERO SECTION (#beranda) -->
+    <section id="beranda" class="relative overflow-hidden bg-gradient-to-br from-pk-navy via-[#12345E] to-pk-cyan text-white pt-12 pb-20 lg:pt-20 lg:pb-28">
+      <!-- Subtle Background Grid Pattern -->
+      <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#8AC926 1px, transparent 1px); background-size: 28px 28px;"></div>
+      
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          <!-- Hero Left Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm text-xs font-semibold text-pk-mint">
+              <span class="w-2 h-2 rounded-full bg-pk-mint animate-ping"></span>
+              <span>Solusi K3 Armada Logistik Koridor Jawa Barat – Jawa Timur</span>
+            </div>
+
+            <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl leading-tight tracking-tight">
+              Cegah <span class="text-pk-mint">Microsleep</span> Sebelum Terlambat dengan <span class="underline decoration-pk-sage decoration-4 underline-offset-4">Dual-Sensor Fusion</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+              Sinergi <strong>Kamera AI Dashboard (ESP32-S3 + IR 940nm)</strong> dan <strong>Klip Getar Wearable (&lt;50g, XIAO ESP32C3 + IMU MPU6050)</strong>. Menekan alarm palsu, membangunkan pengemudi menembus bising kabin diesel, dan terhubung ke Dashboard K3.
+            </p>
+
+            <!-- Trust Badges -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div class="flex items-center gap-2.5 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+                <i data-lucide="wifi-off" class="w-5 h-5 text-pk-mint shrink-0"></i>
+                <span class="text-xs font-semibold leading-snug">100% Offline di Jalur Blank Spot</span>
+              </div>
+              <div class="flex items-center gap-2.5 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+                <i data-lucide="shield-check" class="w-5 h-5 text-pk-mint shrink-0"></i>
+                <span class="text-xs font-semibold leading-snug">Patuh UU PDP • Tanpa Simpan Video</span>
+              </div>
+              <div class="flex items-center gap-2.5 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5">
+                <i data-lucide="trending-down" class="w-5 h-5 text-pk-mint shrink-0"></i>
+                <span class="text-xs font-semibold leading-snug">Hemat TCO 70% vs DMS Industri</span>
+              </div>
+            </div>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a href="#cara-kerja" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-pk-mint hover:bg-[#7ab51e] text-pk-navy font-display font-bold text-sm sm:text-base shadow-lg shadow-pk-mint/20 transition-all">
+                <i data-lucide="cpu" class="w-5 h-5"></i>
+                <span>Coba Simulasi Sensor</span>
+              </a>
+              <button onclick="switchView('dashboard')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-display font-bold text-sm sm:text-base backdrop-blur-sm transition-all">
+                <i data-lucide="activity" class="w-5 h-5 text-pk-mint"></i>
+                <span>Buka Dashboard K3</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Right: Dual-Sensor Hardware Architecture Visual Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl">
+              <div class="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
+                <div>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-pk-mint">Arsitektur Perangkat</span>
+                  <h2 class="font-display font-bold text-lg text-white">Dual-Sensor Fusion Kit</h2>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-pk-sage/30 border border-pk-mint/40 text-xs font-bold text-pk-mint">Edge AI Lokal</span>
+              </div>
+
+              <!-- Clean Visual SVG Hardware Diagram -->
+              <div class="bg-pk-navy/80 rounded-2xl p-4 border border-white/10">
+                <svg viewBox="0 0 420 250" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Connection Wave between Unit A and Unit B -->
+                  <path d="M135 95 C 185 55, 235 55, 285 95" stroke="#8AC926" stroke-width="2.5" stroke-dasharray="5 5" />
+                  <rect x="155" y="42" width="110" height="24" rx="12" fill="#2B7A78" stroke="#8AC926" stroke-width="1.5" />
+                  <text x="210" y="58" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="bold" font-family="Inter, sans-serif">BLE / Sensor Fusion</text>
+
+                  <!-- UNIT A: Dashboard AI Camera -->
+                  <g transform="translate(25, 75)">
+                    <rect x="0" y="0" width="115" height="90" rx="16" fill="#173B68" stroke="#38A3A5" stroke-width="2" />
+                    <!-- Swivel Mount -->
+                    <path d="M42 90 L35 106 L80 106 L73 90 Z" fill="#0E294B" stroke="#38A3A5" stroke-width="1.5" />
+                    <rect x="25" y="106" width="65" height="8" rx="4" fill="#8AC926" />
+                    <!-- Camera Lens -->
+                    <circle cx="57" cy="43" r="24" fill="#0E294B" stroke="#8AC926" stroke-width="2.5" />
+                    <circle cx="57" cy="43" r="12" fill="#1E6091" />
+                    <circle cx="53" cy="39" r="3.5" fill="#FFFFFF" opacity="0.8" />
+                    <!-- IR 940nm LEDs -->
+                    <circle cx="23" cy="25" r="4" fill="#F43F5E" />
+                    <circle cx="91" cy="25" r="4" fill="#F43F5E" />
+                    <text x="57" y="132" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="Inter, sans-serif">1. Kamera AI Dashboard</text>
+                    <text x="57" y="146" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="Inter, sans-serif">ESP32-S3 • PERCLOS &amp; IR</text>
+                  </g>
+
+                  <!-- Central Verification Node -->
+                  <g transform="translate(175, 115)">
+                    <circle cx="35" cy="35" r="26" fill="#2B7A78" stroke="#8AC926" stroke-width="2" />
+                    <path d="M25 35 L32 42 L46 28" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                    <text x="35" y="76" text-anchor="middle" fill="#8AC926" font-size="10" font-weight="bold" font-family="Inter, sans-serif">Verifikasi Silang</text>
+                    <text x="35" y="89" text-anchor="middle" fill="#CBD5E1" font-size="9" font-family="Inter, sans-serif">Anti False-Alarm</text>
+                  </g>
+
+                  <!-- UNIT B: Wearable Haptic Collar Clip -->
+                  <g transform="translate(280, 75)">
+                    <!-- Metal Clip Backing -->
+                    <rect x="22" y="-8" width="70" height="18" rx="6" fill="#94A3B8" />
+                    <rect x="10" y="5" width="95" height="90" rx="22" fill="#173B68" stroke="#8AC926" stroke-width="2" />
+                    <!-- Status LED -->
+                    <circle cx="84" cy="24" r="5" fill="#8AC926" />
+                    <!-- Haptic Vibration Waves -->
+                    <path d="M2 35 C -5 45, -5 55, 2 65" stroke="#8AC926" stroke-width="2" stroke-linecap="round" />
+                    <path d="M113 35 C 120 45, 120 55, 113 65" stroke="#8AC926" stroke-width="2" stroke-linecap="round" />
+                    <!-- IMU + Haptic Icon inside -->
+                    <rect x="35" y="30" width="45" height="40" rx="10" fill="#0E294B" stroke="#38A3A5" stroke-width="1.5" />
+                    <text x="57" y="48" text-anchor="middle" fill="#8AC926" font-size="9" font-weight="bold" font-family="Inter, sans-serif">HAPTIC</text>
+                    <text x="57" y="60" text-anchor="middle" fill="#FFFFFF" font-size="8" font-family="Inter, sans-serif">&lt; 50 gram</text>
+                    <text x="57" y="132" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="bold" font-family="Inter, sans-serif">2. Klip Getar Kerah</text>
+                    <text x="57" y="146" text-anchor="middle" fill="#94A3B8" font-size="9" font-family="Inter, sans-serif">XIAO C3 • IMU &amp; TTP223</text>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Quick Hardware Summary -->
+              <div class="grid grid-cols-2 gap-3 mt-4 text-xs">
+                <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                  <p class="text-pk-mint font-bold">Casing 3D ASA / PETG</p>
+                  <p class="text-slate-300 mt-0.5">Tahan suhu panas kabin truk lintas provinsi</p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-3 border border-white/10">
+                  <p class="text-pk-mint font-bold">Operasional Multi-Shift</p>
+                  <p class="text-slate-300 mt-0.5">Klip portabel mudah dipindah antar-pengemudi</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- VALUE PROPOSITIONS / KEUNGGULAN (#solusi) -->
+    <section id="solusi" class="py-16 lg:py-24 bg-white border-b border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-pk-teal/10 text-pk-teal font-bold text-xs uppercase tracking-wider mb-3">Mengapa Peeper Keeper?</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-pk-navy">Menjembatani Celah Keselamatan Armada Logistik Indonesia</h2>
+          <p class="text-slate-600 mt-3 text-sm sm:text-base">
+            Kamera DMS murah di marketplace rawan <em>false alarm</em> dan bunyi <em>beep</em>-nya tenggelam suara mesin diesel, sedangkan DMS industri (Rp 3–9 juta/unit) terlalu mahal bagi ekspedisi menengah. Peeper Keeper hadir sebagai solusi B2B presisi.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Card 1 -->
+          <div class="bg-pk-slateBg rounded-2xl p-6 border border-slate-200/80 hover:border-pk-teal/50 hover:shadow-lg transition-all">
+            <div class="w-12 h-12 rounded-xl bg-pk-navy text-pk-mint flex items-center justify-center mb-5 shadow-sm">
+              <i data-lucide="scan-face" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-pk-navy mb-2">Akurasi Dual-Sensor Fusion</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Verifikasi silang Kamera AI (mata/menguap) dan klip IMU menekan alarm palsu saat sopir menoleh ke spion, melewati jalan bergelombang, atau kabin gelap.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-pk-slateBg rounded-2xl p-6 border border-slate-200/80 hover:border-pk-teal/50 hover:shadow-lg transition-all">
+            <div class="w-12 h-12 rounded-xl bg-pk-teal text-white flex items-center justify-center mb-5 shadow-sm">
+              <i data-lucide="vibrate" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-pk-navy mb-2">Getar Langsung &amp; 100% Offline</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Getaran fisik (<em>haptic</em>) langsung di kerah baju menembus bising kabin truk diesel dan tetap aktif 100% tanpa sinyal internet di jalur <em>blank spot</em>.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-pk-slateBg rounded-2xl p-6 border border-slate-200/80 hover:border-pk-teal/50 hover:shadow-lg transition-all">
+            <div class="w-12 h-12 rounded-xl bg-pk-cyan text-white flex items-center justify-center mb-5 shadow-sm">
+              <i data-lucide="repeat" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-pk-navy mb-2">Hemat 70% &amp; Siap Multi-Shift</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Investasi jauh lebih efisien dibanding DMS industri, lengkap dengan klip ringan (&lt;50g) portabel antar-shift serta sensor sentuh anti-lepas (TTP223).
+            </p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="bg-pk-slateBg rounded-2xl p-6 border border-slate-200/80 hover:border-pk-teal/50 hover:shadow-lg transition-all">
+            <div class="w-12 h-12 rounded-xl bg-pk-sage text-white flex items-center justify-center mb-5 shadow-sm">
+              <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-pk-navy mb-2">Privasi UU PDP &amp; Dashboard K3</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              Pemrosesan wajah lokal di dalam alat (<em>on-device Edge AI</em>) tanpa menyimpan rekaman video mentah, dilengkapi rekap log kelelahan &amp; kesiapan API GPS.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE DUAL-SENSOR FUSION MINI-SIMULATOR (#cara-kerja) -->
+    <section id="cara-kerja" class="py-16 lg:py-24 bg-pk-slateBg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+          <div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-pk-navy text-pk-mint font-bold text-xs uppercase tracking-wider mb-3">Simulasi Interaktif Edge AI</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-pk-navy">Uji Logika Sensor Fusion Peeper Keeper</h2>
+            <p class="text-slate-600 mt-2 text-sm sm:text-base max-w-2xl">
+              Ubah parameter sensor di sebelah kiri untuk melihat bagaimana algoritma <em>Dual-Sensor Fusion</em> membedakan aktivitas berkendara normal (menoleh ke spion) dengan gejala <em>microsleep</em> sesungguhnya.
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="applyPreset('normal')" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">Reset Normal</button>
+            <button onclick="applyPreset('mirror')" class="px-3 py-2 rounded-lg bg-pk-cyan/10 border border-pk-cyan/30 text-xs font-bold text-pk-cyan hover:bg-pk-cyan/20 transition">Skenario: Cek Spion</button>
+            <button onclick="applyPreset('microsleep')" class="px-3 py-2 rounded-lg bg-rose-600 text-xs font-bold text-white hover:bg-rose-700 transition shadow-sm">Skenario: Microsleep!</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          <!-- Simulator Controls (Left) -->
+          <div class="lg:col-span-6 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+            <h3 class="font-display font-bold text-lg text-pk-navy flex items-center gap-2 border-b border-slate-100 pb-4">
+              <i data-lucide="sliders" class="w-5 h-5 text-pk-teal"></i>
+              <span>Input Parameter Sensor Kabin</span>
+            </h3>
+
+            <!-- Slider 1: PERCLOS -->
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-2">
+                <span class="text-slate-700">1. Kamera AI: Mata Tertutup (PERCLOS)</span>
+                <span id="val-perclos" class="font-display font-bold text-pk-teal">15% (Terjaga)</span>
+              </div>
+              <input id="sim-perclos" type="range" min="0" max="100" value="15" oninput="updateSimulator()" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-pk-teal" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>0% (Melek Penuh)</span>
+                <span>Ambang Kantuk: &gt;65%</span>
+                <span>100% (Terpejam)</span>
+              </div>
+            </div>
+
+            <!-- Slider 2: Head Tilt IMU -->
+            <div>
+              <div class="flex justify-between text-sm font-semibold mb-2">
+                <span class="text-slate-700">2. Klip IMU: Sudut Kemiringan Kepala (Pitch)</span>
+                <span id="val-imu" class="font-display font-bold text-pk-teal">5° (Tegak)</span>
+              </div>
+              <input id="sim-imu" type="range" min="0" max="45" value="5" oninput="updateSimulator()" class="w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-pk-teal" />
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>0° (Tegak)</span>
+                <span>Ambang Anggukan: &gt;25°</span>
+                <span>45° (Tertunduk)</span>
+              </div>
+            </div>
+
+            <!-- Toggle Switches -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <!-- Toggle Mirror Check -->
+              <label class="flex flex-col justify-between p-3.5 rounded-2xl border border-slate-200 bg-pk-slateBg/60 cursor-pointer hover:border-pk-teal transition">
+                <div class="flex items-center justify-between mb-2">
+                  <i data-lucide="eye" class="w-4 h-4 text-pk-cyan"></i>
+                  <input id="sim-mirror" type="checkbox" onchange="updateSimulator()" class="w-4 h-4 accent-pk-teal rounded" />
+                </div>
+                <span class="text-xs font-bold text-pk-navy">Menoleh ke Spion</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">Gerak yaw horizontal</span>
+              </label>
+
+              <!-- Toggle Dark Cabin -->
+              <label class="flex flex-col justify-between p-3.5 rounded-2xl border border-slate-200 bg-pk-slateBg/60 cursor-pointer hover:border-pk-teal transition">
+                <div class="flex items-center justify-between mb-2">
+                  <i data-lucide="moon" class="w-4 h-4 text-pk-navy"></i>
+                  <input id="sim-dark" type="checkbox" onchange="updateSimulator()" class="w-4 h-4 accent-pk-teal rounded" />
+                </div>
+                <span class="text-xs font-bold text-pk-navy">Kabin Gelap Malam</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">Auto LED IR 940nm</span>
+              </label>
+
+              <!-- Toggle Blank Spot -->
+              <label class="flex flex-col justify-between p-3.5 rounded-2xl border border-slate-200 bg-pk-slateBg/60 cursor-pointer hover:border-pk-teal transition">
+                <div class="flex items-center justify-between mb-2">
+                  <i data-lucide="wifi-off" class="w-4 h-4 text-amber-600"></i>
+                  <input id="sim-offline" type="checkbox" onchange="updateSimulator()" class="w-4 h-4 accent-pk-teal rounded" />
+                </div>
+                <span class="text-xs font-bold text-pk-navy">Jalur Blank Spot</span>
+                <span class="text-[11px] text-slate-500 mt-0.5">Tanpa sinyal seluler</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Simulator Output Status (Right) -->
+          <div id="sim-output-card" class="lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-pk-navy text-white shadow-xl flex flex-col justify-between border-2 border-pk-sage/40 transition-all">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/15">
+                <div class="flex items-center gap-2">
+                  <span id="sim-status-dot" class="w-3 h-3 rounded-full bg-pk-mint"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Keputusan Algoritma Edge AI</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="badge-ir" class="hidden px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-[11px] font-bold">IR 940nm AKTIF</span>
+                  <span id="badge-conn" class="px-2.5 py-1 rounded-full bg-pk-mint/20 border border-pk-mint/40 text-pk-mint text-[11px] font-bold">MQTT ONLINE</span>
+                </div>
+              </div>
+
+              <!-- Main Alert Banner inside Simulator -->
+              <div id="sim-alert-box" class="mt-6 p-5 rounded-2xl bg-white/10 border border-white/15 transition-all">
+                <div class="flex items-start gap-4">
+                  <div id="sim-icon-wrap" class="w-14 h-14 rounded-2xl bg-pk-mint/20 text-pk-mint flex items-center justify-center shrink-0">
+                    <i data-lucide="shield-check" class="w-8 h-8"></i>
+                  </div>
+                  <div>
+                    <span id="sim-decision-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-pk-mint text-pk-navy font-extrabold text-xs uppercase mb-1.5">KONDISI PENGEMUDI AMAN</span>
+                    <h4 id="sim-decision-title" class="font-display font-bold text-xl text-white">Pengemudi Fokus &amp; Waspada</h4>
+                    <p id="sim-decision-desc" class="text-sm text-slate-200 mt-1.5 leading-relaxed">
+                      Kamera AI membaca mata terbuka normal dan sudut kepala tegak. Klip kerah dalam mode siaga hemat daya.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hardware Telemetry Output Grid -->
+            <div class="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/15 text-center">
+              <div class="bg-white/5 rounded-xl p-3">
+                <p class="text-[11px] text-slate-400">Motor Getar Kerah</p>
+                <p id="out-haptic" class="font-display font-bold text-sm text-pk-mint mt-1">STANDBY (0%)</p>
+              </div>
+              <div class="bg-white/5 rounded-xl p-3">
+                <p class="text-[11px] text-slate-400">Piezo Buzzer Kabin</p>
+                <p id="out-buzzer" class="font-display font-bold text-sm text-slate-200 mt-1">SENYAP</p>
+              </div>
+              <div class="bg-white/5 rounded-xl p-3">
+                <p class="text-[11px] text-slate-400">Log Dashboard K3</p>
+                <p id="out-log" class="font-display font-bold text-sm text-pk-mint mt-1">TERKIRIM</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- DUAL-HARDWARE SPECIFICATIONS (#spesifikasi) -->
+    <section id="spesifikasi" class="py-16 lg:py-24 bg-white border-b border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-pk-teal/10 text-pk-teal font-bold text-xs uppercase tracking-wider mb-3">Spesifikasi Perangkat Keras</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-pk-navy">Dua Perangkat Terintegrasi dalam Satu Paket</h2>
+          <p class="text-slate-600 mt-3 text-sm sm:text-base">
+            Dirancang menggunakan modul industri teruji dengan fabrikasi casing 3D mandiri berbahan <strong>ASA/PETG tahan panas kabin</strong> untuk operasional truk logistik jarak jauh.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <!-- Device A: Dashboard AI-Vision Camera -->
+          <div class="rounded-3xl border border-slate-200 bg-pk-slateBg/50 p-6 sm:p-8 flex flex-col justify-between hover:border-pk-cyan transition-all">
+            <div>
+              <div class="flex items-center justify-between gap-4 mb-6">
+                <span class="px-3 py-1 rounded-full bg-pk-navy text-white text-xs font-bold">Perangkat A • Unit Kabin</span>
+                <span class="text-xs font-bold text-pk-cyan">Daya Soket 5V USB-C</span>
+              </div>
+              <h3 class="font-display font-extrabold text-2xl text-pk-navy mb-2">Dashboard AI-Vision Camera</h3>
+              <p class="text-sm text-slate-600 mb-6">
+                Dipasang pada dashboard truk menggunakan <em>swivel bracket</em> putar untuk memantau indikator biometrik wajah secara lokal tanpa baterai internal (aman dari suhu panas kaca depan).
+              </p>
+
+              <ul class="space-y-3 text-sm">
+                <li class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-200/70">
+                  <i data-lucide="cpu" class="w-5 h-5 text-pk-cyan shrink-0 mt-0.5"></i>
+                  <div>
+                    <strong class="text-pk-navy">DFRobot ESP32-S3 AI Camera:</strong>
+                    <span class="text-slate-600"> Pemrosesan visi komputer lokal (<em>on-device</em>) untuk deteksi kedipan mata (PERCLOS) dan frekuensi menguap.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-200/70">
+                  <i data-lucide="aperture" class="w-5 h-5 text-pk-cyan shrink-0 mt-0.5"></i>
+                  <div>
+                    <strong class="text-pk-navy">Lensa Wide-Angle 160° + LED IR 940nm:</strong>
+                    <span class="text-slate-600"> Tetap akurat membaca wajah di kabin gelap gulita malam hari tanpa menyilaukan mata pengemudi.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-200/70">
+                  <i data-lucide="flame" class="w-5 h-5 text-pk-cyan shrink-0 mt-0.5"></i>
+                  <div>
+                    <strong class="text-pk-navy">Casing 3D ASA / PETG Tahan Panas:</strong>
+                    <span class="text-slate-600"> Dicetak presisi tahan paparan matahari dashboard truk dan getaran jalan tol.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Privasi: Zero Raw Video Storage</span>
+              <span class="text-pk-teal font-bold">Patuh UU PDP</span>
+            </div>
+          </div>
+
+          <!-- Device B: Wearable Haptic-Active Clip -->
+          <div class="rounded-3xl border border-slate-200 bg-pk-slateBg/50 p-6 sm:p-8 flex flex-col justify-between hover:border-pk-teal transition-all">
+            <div>
+              <div class="flex items-center justify-between gap-4 mb-6">
+                <span class="px-3 py-1 rounded-full bg-pk-teal text-white text-xs font-bold">Perangkat B • Wearable Kerah</span>
+                <span class="text-xs font-bold text-pk-teal">Bobot Super Ringan &lt; 50g</span>
+              </div>
+              <h3 class="font-display font-extrabold text-2xl text-pk-navy mb-2">Wearable Haptic-Active Clip</h3>
+              <p class="text-sm text-slate-600 mb-6">
+                Dijepitkan secara ergonomis pada kerah seragam atau kaos pengemudi. Mudah dipindahtangankan antar-pengemudi saat pergantian <em>shift</em> armada logistik.
+              </p>
+
+              <ul class="space-y-3 text-sm">
+                <li class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-200/70">
+                  <i data-lucide="compass" class="w-5 h-5 text-pk-teal shrink-0 mt-0.5"></i>
+                  <div>
+                    <strong class="text-pk-navy">Seeed Studio XIAO ESP32C3 + IMU MPU6050:</strong>
+                    <span class="text-slate-600"> Sensor gerak 6-Axis membaca sudut kemiringan kepala (anggukan kantuk) secara presisi dan hemat daya.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-200/70">
+                  <i data-lucide="vibrate" class="w-5 h-5 text-pk-teal shrink-0 mt-0.5"></i>
+                  <div>
+                    <strong class="text-pk-navy">Motor Getar Koin Haptic + Piezo Buzzer:</strong>
+                    <span class="text-slate-600"> Memberikan getaran fisik langsung di area leher/kerah yang menembus bising mesin truk diesel tua.</span>
+                  </div>
+                </li>
+                <li class="flex items-start gap-3 bg-white p-3 rounded-xl border border-slate-200/70">
+                  <i data-lucide="fingerprint" class="w-5 h-5 text-pk-teal shrink-0 mt-0.5"></i>
+                  <div>
+                    <strong class="text-pk-navy">Sensor Sentuh Anti-Lepas (TTP223) &amp; USB-C:</strong>
+                    <span class="text-slate-600"> Mendeteksi kepatuhan pemakaian dan otomatis melapor ke Dashboard K3 jika klip dilepas saat truk berjalan.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-500">
+              <span>Baterai LiPo 500mAh + TP4056</span>
+              <span class="text-pk-teal font-bold">Portabel Multi-Shift</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- B2B PRICING & 30-DAY FLEET PILOT (#paket-b2b) -->
+    <section id="paket-b2b" class="py-16 lg:py-24 bg-pk-slateBg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-14">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-pk-mint/25 text-pk-navy font-bold text-xs uppercase tracking-wider mb-3">Skema Kemitraan Armada B2B</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-pk-navy">Investasi Terukur dengan 30-Day Fleet Pilot</h2>
+          <p class="text-slate-600 mt-3 text-sm sm:text-base">
+            Buktikan penurunan insiden kantuk armada Anda secara langsung melalui uji coba 30 hari menggunakan <strong>Demo Kit Peeper Keeper</strong> sebelum pengadaan skala penuh.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+          <!-- Main B2B Package Card -->
+          <div class="lg:col-span-7 bg-pk-navy text-white rounded-3xl p-8 sm:p-10 shadow-xl relative overflow-hidden flex flex-col justify-between">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-pk-mint/10 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+            
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                <span class="px-3.5 py-1 rounded-full bg-pk-mint text-pk-navy font-extrabold text-xs uppercase">Paket Lengkap B2B Armada</span>
+                <span class="text-xs text-slate-300 font-medium">Koridor Jabar – Jatim</span>
+              </div>
+
+              <div class="flex flex-wrap items-baseline gap-2 mb-2">
+                <span class="font-display font-extrabold text-3xl sm:text-5xl text-white">Rp 2.300.000</span>
+                <span class="text-sm text-slate-300 font-medium">/ set perangkat lengkap</span>
+              </div>
+              <p class="text-sm text-pk-mint font-semibold mb-6">
+                + Rp 100.000 / set jasa pemasangan, kalibrasi sensor, &amp; penyetelan awal
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-white/15 text-sm">
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-pk-mint shrink-0 mt-0.5"></i>
+                  <span>1x Dashboard AI-Vision Camera + Bracket</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-pk-mint shrink-0 mt-0.5"></i>
+                  <span>1x Wearable Haptic Collar Clip (&lt;50g)</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-pk-mint shrink-0 mt-0.5"></i>
+                  <span>Akses Web Dashboard Pemantauan K3</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-pk-mint shrink-0 mt-0.5"></i>
+                  <span>Jaminan Garansi Perangkat (3% SLA)</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-pk-mint shrink-0 mt-0.5"></i>
+                  <span>Onboarding K3 &amp; Edukasi Privasi UU PDP</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <i data-lucide="check-circle-2" class="w-5 h-5 text-pk-mint shrink-0 mt-0.5"></i>
+                  <span>Kesiapan Integrasi API GPS Armada</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="text-xs text-slate-300">
+                <strong class="text-white block">Insentif Mitra Asuransi Armada:</strong>
+                Berpotensi mendapatkan diskon premi asuransi kargo &amp; kendaraan niaga.
+              </div>
+              <a href="#kontak-pilot" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-pk-mint hover:bg-[#7ab51e] text-pk-navy font-display font-bold text-sm shrink-0 transition">
+                <span>Ajukan Pilot 30 Hari</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- 30-Day Fleet Pilot Steps Card -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-pk-teal">Tahapan Adopsi Tanpa Risiko</span>
+              <h3 class="font-display font-extrabold text-2xl text-pk-navy mt-1 mb-6">Alur 30-Day Fleet Pilot</h3>
+
+              <div class="space-y-5">
+                <div class="flex gap-4">
+                  <div class="w-8 h-8 rounded-full bg-pk-navy text-white font-display font-bold text-sm flex items-center justify-center shrink-0">1</div>
+                  <div>
+                    <h4 class="font-bold text-pk-navy text-sm">Instalasi Demo Kit &amp; Briefing Sopir</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                      Pemasangan unit uji coba pada sampel truk rute malam Jabar–Jatim disertai edukasi transparansi bahwa alat tidak merekam video wajah.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex gap-4">
+                  <div class="w-8 h-8 rounded-full bg-pk-teal text-white font-display font-bold text-sm flex items-center justify-center shrink-0">2</div>
+                  <div>
+                    <h4 class="font-bold text-pk-navy text-sm">Evaluasi Data Kelelahan 30 Hari</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                      Tim K3 perusahaan memantau grafik insiden <em>microsleep</em>, kepatuhan pemakaian klip, dan evaluasi jadwal istirahat 4 jam UU LLAJ.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="flex gap-4">
+                  <div class="w-8 h-8 rounded-full bg-pk-mint text-pk-navy font-display font-bold text-sm flex items-center justify-center shrink-0">3</div>
+                  <div>
+                    <h4 class="font-bold text-pk-navy text-sm">Implementasi Armada &amp; API GPS</h4>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                      Konversi ke pengadaan penuh armada (rata-rata 24 unit/perusahaan) dengan integrasi langsung ke sistem GPS eksisting klien.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 p-4 rounded-2xl bg-pk-slateBg border border-slate-200 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold text-pk-navy">Ingin melihat tampilan monitoringnya?</p>
+                <p class="text-[11px] text-slate-500">Simulasikan pemantauan 24 truk secara langsung</p>
+              </div>
+              <button onclick="switchView('dashboard')" class="px-3.5 py-2 rounded-xl bg-pk-navy text-white text-xs font-bold hover:bg-pk-cyan transition">
+                Lihat Dashboard
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- BERITA & EDUKASI KESELAMATAN LOGISTIK (#news) -->
+    <section id="news" class="py-16 lg:py-24 bg-white border-t border-slate-200/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+          <div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-pk-teal/10 text-pk-teal font-bold text-xs uppercase tracking-wider mb-3">Wawasan K3 &amp; Regulasi</span>
+            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-pk-navy">Berita &amp; Edukasi Keselamatan Logistik</h2>
+            <p class="text-slate-600 mt-2 text-sm sm:text-base">Riset lapangan seputar pencegahan <em>microsleep</em>, regulasi jam kerja pengemudi, dan privasi teknologi armada.</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-400">Update Koridor Trans Jawa • 2026</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          <!-- News Card 1 -->
+          <article class="rounded-3xl border border-slate-200 bg-pk-slateBg/40 overflow-hidden flex flex-col justify-between hover:shadow-lg transition-all">
+            <div>
+              <div class="h-44 bg-gradient-to-br from-pk-navy to-pk-cyan p-6 flex flex-col justify-between text-white relative">
+                <span class="self-start px-3 py-1 rounded-full bg-pk-mint text-pk-navy font-extrabold text-[11px] uppercase">Riset Keselamatan</span>
+                <i data-lucide="alert-triangle" class="w-12 h-12 text-white/20 absolute right-5 bottom-5"></i>
+                <p class="text-xs text-slate-200 font-medium">Koridor Tol Cipali – Trans Jawa</p>
+              </div>
+              <div class="p-6">
+                <h3 class="font-display font-bold text-lg text-pk-navy leading-snug mb-3">
+                  Mengapa Microsleep 3 Detik di Tol Trans Jawa Berakibat Fatal bagi Truk Logistik?
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Pada kecepatan 80–90 km/jam, tertidur selama 3 detik berarti truk melaju hingga 75 meter tanpa kendali. Ketahui mengapa alarm suara tunggal sering gagal membangunkan sopir.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openNewsModal(0)" class="inline-flex items-center gap-1.5 text-sm font-bold text-pk-teal hover:text-pk-navy transition">
+                <span>Baca Selengkapnya</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- News Card 2 -->
+          <article class="rounded-3xl border border-slate-200 bg-pk-slateBg/40 overflow-hidden flex flex-col justify-between hover:shadow-lg transition-all">
+            <div>
+              <div class="h-44 bg-gradient-to-br from-pk-teal to-pk-sage p-6 flex flex-col justify-between text-white relative">
+                <span class="self-start px-3 py-1 rounded-full bg-white text-pk-navy font-extrabold text-[11px] uppercase">Regulasi UU LLAJ</span>
+                <i data-lucide="clock" class="w-12 h-12 text-white/20 absolute right-5 bottom-5"></i>
+                <p class="text-xs text-slate-100 font-medium">UU No. 22 Tahun 2009 Pasal 90</p>
+              </div>
+              <div class="p-6">
+                <h3 class="font-display font-bold text-lg text-pk-navy leading-snug mb-3">
+                  Kepatuhan Batas Mengemudi 4 Jam Berturut-Turut dengan Analitik Dashboard K3
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  UU LLAJ mewajibkan pengemudi angkutan barang beristirahat minimal 30 menit setelah mengemudi 4 jam. Peeper Keeper membantu manajer armada menjadwalkan rotasi berbasis data.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openNewsModal(1)" class="inline-flex items-center gap-1.5 text-sm font-bold text-pk-teal hover:text-pk-navy transition">
+                <span>Baca Selengkapnya</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- News Card 3 -->
+          <article class="rounded-3xl border border-slate-200 bg-pk-slateBg/40 overflow-hidden flex flex-col justify-between hover:shadow-lg transition-all">
+            <div>
+              <div class="h-44 bg-gradient-to-br from-[#173B68] to-pk-teal p-6 flex flex-col justify-between text-white relative">
+                <span class="self-start px-3 py-1 rounded-full bg-pk-mint text-pk-navy font-extrabold text-[11px] uppercase">Privasi &amp; Edge AI</span>
+                <i data-lucide="shield-check" class="w-12 h-12 text-white/20 absolute right-5 bottom-5"></i>
+                <p class="text-xs text-slate-200 font-medium">Kepatuhan UU No. 27 Tahun 2022 (UU PDP)</p>
+              </div>
+              <div class="p-6">
+                <h3 class="font-display font-bold text-lg text-pk-navy leading-snug mb-3">
+                  Menjaga Kepercayaan Pengemudi: Pemrosesan Wajah On-Device Tanpa Simpan Video
+                </h3>
+                <p class="text-sm text-slate-600 leading-relaxed">
+                  Banyak pengemudi menolak kamera kabin karena khawatir privasinya diawasi. Arsitektur Edge AI lokal Peeper Keeper memastikan tidak ada rekaman video mentah yang dikirim ke server.
+                </p>
+              </div>
+            </div>
+            <div class="px-6 pb-6">
+              <button onclick="openNewsModal(2)" class="inline-flex items-center gap-1.5 text-sm font-bold text-pk-teal hover:text-pk-navy transition">
+                <span>Baca Selengkapnya</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER & B2B PILOT REQUEST FORM (#kontak-pilot) -->
+    <footer id="kontak-pilot" class="bg-pk-navy text-white pt-16 pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-12 border-b border-white/15">
+          
+          <!-- Brand & Team Info -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-pk-teal flex items-center justify-center">
+                <i data-lucide="eye" class="w-5 h-5 text-pk-mint"></i>
+              </div>
+              <span class="font-display font-extrabold text-2xl">Peeper<span class="text-pk-mint">Keeper</span></span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Sistem keselamatan anti-<em>microsleep</em> B2B berbasis <em>Dual-Sensor Fusion</em> (Kamera AI Dashboard + Klip Getar Wearable) untuk armada truk logistik koridor Jawa Barat – Jawa Timur.
+            </p>
+            <div class="pt-2 space-y-2 text-xs text-slate-300">
+              <p class="flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-pk-mint"></i>
+                <span>Basis Operasional: Koridor Logistik Cirebon (Jabar – Jatim)</span>
+              </p>
+              <p class="flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-pk-mint"></i>
+                <span>Dikembangkan oleh Tim <strong>Nama Timnya Apa Jir</strong> — Telkom University</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- B2B Fleet Pilot Request Form -->
+          <div class="lg:col-span-7 bg-white/5 border border-white/15 rounded-3xl p-6 sm:p-8">
+            <h3 class="font-display font-bold text-xl text-white mb-1">Ajukan Jadwal Demo &amp; 30-Day Fleet Pilot</h3>
+            <p class="text-xs text-slate-300 mb-5">Khusus Manajer Armada, Tim K3/HSE, dan Operasional Perusahaan Ekspedisi.</p>
+
+            <form onsubmit="handlePilotSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama PIC / Jabatan</label>
+                <input type="text" required placeholder="Contoh: Hendra (Fleet Manager)" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-pk-mint" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Nama Perusahaan Ekspedisi</label>
+                <input type="text" required placeholder="Contoh: PT Trans Logistik Jawa" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-pk-mint" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Estimasi Jumlah Armada Truk</label>
+                <select class="w-full px-3.5 py-2.5 rounded-xl bg-pk-navyLight border border-white/20 text-white focus:outline-none focus:border-pk-mint">
+                  <option>10 – 25 Unit Truk</option>
+                  <option selected>25 – 50 Unit Truk</option>
+                  <option>50 – 100+ Unit Truk</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Kontak WhatsApp / Email Kantor</label>
+                <input type="text" required placeholder="0812-xxxx-xxxx" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-pk-mint" />
+              </div>
+              <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                <span id="pilot-form-feedback" class="text-xs text-pk-mint font-semibold"></span>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-pk-mint hover:bg-[#7ab51e] text-pk-navy font-display font-bold text-sm transition shadow-md">
+                  Kirim Permintaan Demo Kit
+                </button>
+              </div>
+            </form>
+          </div>
+
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+          <p>© 2026 Peeper Keeper • Tim Nama Timnya Apa Jir (Telkom University). Subtema 3: Human-Centered Technology &amp; Ergonomi K3.</p>
+          <button onclick="switchView('dashboard')" class="text-pk-mint font-bold hover:underline">Buka Simulasi Live Dashboard K3 →</button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== VIEW 2: DASHBOARD K3 ARMADA (B2B) ==================== -->
+  <section id="view-dashboard" class="hidden min-h-screen pb-16">
+    
+    <!-- Dashboard Sub-Header -->
+    <div class="bg-pk-navy text-white border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-pk-mint font-bold uppercase tracking-wider mb-1">
+              <span class="w-2 h-2 rounded-full bg-pk-mint animate-pulse"></span>
+              <span>Pusat Kendali K3 &amp; Ergonomi Armada • PT Mitra Ekspedisi Trans Jawa</span>
+            </div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl">Dashboard Pemantauan Kelelahan Pengemudi</h1>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Koridor Operasional: Jawa Barat (Cirebon / Cikarang / Bandung) — Jawa Timur (Semarang / Surabaya / Malang)</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="triggerMicrosleepSimulation()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-display font-bold text-xs sm:text-sm shadow-lg shadow-rose-900/40 transition">
+              <i data-lucide="bell-ring" class="w-4 h-4 animate-bounce"></i>
+              <span>Simulasi Alert Microsleep</span>
+            </button>
+            <button onclick="switchView('website')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs sm:text-sm transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Kembali ke Website</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Emergency Alert Toast Banner (Triggered by Simulasi Alert Microsleep) -->
+    <div id="live-alert-banner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+      <div class="rounded-2xl bg-rose-50 border-2 border-rose-500 p-4 sm:p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 animate-vibrate">
+            <i data-lucide="vibrate" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-[11px] font-extrabold uppercase">PERINGATAN MICROSLEEP TERVERIFIKASI</span>
+              <span class="text-xs font-bold text-rose-800">Baru Saja • Tol Cipali KM 142 (Arah Timur)</span>
+            </div>
+            <h3 class="font-display font-extrabold text-base sm:text-lg text-slate-900 mt-1">
+              Truk B 9412 TYX (Sopir: Ahmad Fauzi) — PERCLOS 82% &amp; Kepala Menunduk 31°
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-700 mt-0.5">
+              <strong>Intervensi Otomatis Aktif:</strong> Motor getar kerah (<em>Haptic 100%</em>) &amp; buzzer kabin telah membangunkan pengemudi secara lokal. Rekomendasi K3: <strong>Segera menepi istirahat 15–30 menit di Rest Area KM 166 (UU LLAJ).</strong>
+            </p>
+          </div>
+        </div>
+        <button onclick="dismissAlertBanner()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shrink-0 self-end md:self-center">
+          Tandai Sudah Ditindaklanjuti
+        </button>
+      </div>
+    </div>
+
+    <!-- Dashboard Content Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+
+      <!-- TOP KPI CARDS (5 Cards) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- KPI 1 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-bold uppercase">Armada Aktif</span>
+            <i data-lucide="truck" class="w-4 h-4 text-pk-navy"></i>
+          </div>
+          <p class="font-display font-extrabold text-2xl text-pk-navy">24 / 24 <span class="text-xs font-semibold text-slate-500">Truk</span></p>
+          <p class="text-[11px] text-pk-teal font-semibold mt-1">100% Perangkat Terkalibrasi</p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-bold uppercase">Status Aman</span>
+            <i data-lucide="shield-check" class="w-4 h-4 text-pk-sage"></i>
+          </div>
+          <p id="kpi-safe-count" class="font-display font-extrabold text-2xl text-pk-sage">21 <span class="text-xs font-semibold text-slate-500">Sopir</span></p>
+          <p class="text-[11px] text-slate-500 mt-1">Fokus &amp; Postur Normal</p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-bold uppercase">Alert Microsleep</span>
+            <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-600"></i>
+          </div>
+          <p id="kpi-alert-count" class="font-display font-extrabold text-2xl text-rose-600">3 <span class="text-xs font-semibold text-slate-500">Hari Ini</span></p>
+          <p class="text-[11px] text-rose-600 font-semibold mt-1">100% Terintervensi Getar</p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-500 mb-2">
+            <span class="text-xs font-bold uppercase">Kepatuhan Klip</span>
+            <i data-lucide="fingerprint" class="w-4 h-4 text-pk-cyan"></i>
+          </div>
+          <p class="font-display font-extrabold text-2xl text-pk-navy">95,8%</p>
+          <p class="text-[11px] text-slate-500 mt-1">Sensor Sentuh TTP223 Aktif</p>
+        </div>
+
+        <!-- KPI 5 -->
+        <div class="bg-pk-navy text-white rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div class="flex items-center justify-between text-pk-mint mb-1">
+            <span class="text-xs font-bold uppercase">Status Privasi</span>
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <p class="font-display font-bold text-sm leading-snug">Edge AI Lokal • Patuh UU PDP</p>
+          <p class="text-[11px] text-slate-300 mt-1">Zero Raw Video Stored</p>
+        </div>
+      </div>
+
+      <!-- FILTERABLE LIVE FLEET MONITORING TABLE -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-bold text-lg text-pk-navy">Monitoring Real-Time Armada Logistik</h2>
+            <p class="text-xs text-slate-500">Klik tombol <strong>Detail</strong> pada baris armada untuk melihat grafik tren kelelahan per jam dan rekomendasi istirahat UU LLAJ.</p>
+          </div>
+
+          <!-- Filter Buttons & Search -->
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="filterFleet('ALL')" id="filter-ALL" class="fleet-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-pk-navy text-white">Semua (6)</button>
+            <button onclick="filterFleet('ALERT')" id="filter-ALERT" class="fleet-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Waspada / Alert</button>
+            <button onclick="filterFleet('TAMPER')" id="filter-TAMPER" class="fleet-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Klip Dilepas (TTP223)</button>
+            <button onclick="filterFleet('SAFE')" id="filter-SAFE" class="fleet-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Aman</button>
+          </div>
+        </div>
+
+        <!-- Responsive Table Wrapper -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-pk-slateBg text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4">Armada &amp; Pengemudi</th>
+                <th class="py-3.5 px-4">Rute Koridor</th>
+                <th class="py-3.5 px-4">Durasi Kemudi (Batas 4 Jam UU LLAJ)</th>
+                <th class="py-3.5 px-4">Dual-Sensor (PERCLOS &amp; IMU)</th>
+                <th class="py-3.5 px-4">Status Klip (TTP223)</th>
+                <th class="py-3.5 px-4">Konektivitas</th>
+                <th class="py-3.5 px-4 text-right">Analitik</th>
+              </tr>
+            </thead>
+            <tbody id="fleet-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Rows populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOTTOM INTEGRATION & COMPLIANCE BAR -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-pk-cyan/10 text-pk-cyan flex items-center justify-center shrink-0">
+              <i data-lucide="map-pinned" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-bold text-sm text-pk-navy">Integrasi API GPS Armada</h3>
+                <span class="px-2 py-0.5 rounded-full bg-pk-mint/20 text-pk-navy text-[10px] font-extrabold">SIAP INTEGRASI</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Webhook &amp; REST API terhubung ke platform GPS telematika klien tanpa mengganti perangkat pelacak lama.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-xl bg-pk-teal/10 text-pk-teal flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="font-display font-bold text-sm text-pk-navy">Kepatuhan Privasi UU PDP</h3>
+                <span class="px-2 py-0.5 rounded-full bg-pk-teal/15 text-pk-teal text-[10px] font-extrabold">TERVERIFIKASI</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Server VPS &amp; Broker MQTT hanya menerima metadata numerik insiden kantuk (tanpa video wajah pengemudi).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: DRIVER FATIGUE ANALYTICS ==================== -->
+  <div id="driver-modal" class="hidden fixed inset-0 z-50 bg-pk-navy/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative animate-fade-in">
+      <button onclick="closeDriverModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-4">
+        <span id="modal-plate" class="px-3 py-1 rounded-lg bg-pk-navy text-white font-display font-bold text-sm">B 9412 TYX</span>
+        <span id="modal-status-badge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">Perlu Istirahat</span>
+      </div>
+
+      <h3 id="modal-driver-name" class="font-display font-extrabold text-2xl text-pk-navy">Ahmad Fauzi</h3>
+      <p id="modal-route" class="text-sm text-slate-500 mb-6">Rute: Cirebon – Surabaya (Via Tol Trans Jawa)</p>
+
+      <!-- Hourly Fatigue Trend Bar Chart -->
+      <div class="bg-pk-slateBg rounded-2xl p-5 border border-slate-200 mb-5">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase text-pk-navy">Tren Indeks Kelelahan Per Jam (PERCLOS + IMU)</span>
+          <span class="text-[11px] text-slate-500">Ambang Bahaya: 65%</span>
+        </div>
+        <div id="modal-chart-bars" class="grid grid-cols-6 gap-3 items-end h-36 pt-4">
+          <!-- Bars injected dynamically -->
+        </div>
+      </div>
+
+      <!-- K3 Recommendation Box -->
+      <div class="p-4 rounded-2xl bg-pk-teal/10 border border-pk-teal/30 flex items-start gap-3">
+        <i data-lucide="info" class="w-5 h-5 text-pk-teal shrink-0 mt-0.5"></i>
+        <div class="text-xs sm:text-sm text-slate-700">
+          <strong class="text-pk-navy block mb-0.5">Rekomendasi Tindakan K3 (UU LLAJ Pasal 90):</strong>
+          <span id="modal-recommendation">Jadwalkan istirahat minimal 30 menit pada Rest Area terdekat dan lakukan pengecekan pergantian shift.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NEWS ARTICLE READER ==================== -->
+  <div id="news-modal" class="hidden fixed inset-0 z-50 bg-pk-navy/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 relative">
+      <button onclick="closeNewsModal()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <span id="news-modal-tag" class="inline-block px-3 py-1 rounded-full bg-pk-teal/15 text-pk-teal font-bold text-xs uppercase mb-3">Riset Keselamatan</span>
+      <h3 id="news-modal-title" class="font-display font-extrabold text-xl sm:text-2xl text-pk-navy leading-snug mb-3">Judul Berita</h3>
+      <p id="news-modal-meta" class="text-xs text-slate-400 mb-5 pb-4 border-b border-slate-100">Tim Riset K3 Peeper Keeper • Koridor Logistik Jawa</p>
+      <div id="news-modal-body" class="text-sm text-slate-600 space-y-3 leading-relaxed"></div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT INTERACTIVITY ==================== -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    // 1. VIEW SWITCHER (WEBSITE VS DASHBOARD K3)
+    function switchView(mode) {
+      const websiteView = document.getElementById('view-website');
+      const dashboardView = document.getElementById('view-dashboard');
+      const navLinks = document.getElementById('website-nav-links');
+      const btnWebsite = document.getElementById('btn-mode-website');
+      const btnDashboard = document.getElementById('btn-mode-dashboard');
+
+      if (mode === 'dashboard') {
+        websiteView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        navLinks.classList.add('xl:hidden');
+        navLinks.classList.remove('xl:flex');
+
+        btnDashboard.classList.add('bg-pk-navy', 'text-white', 'shadow-sm');
+        btnDashboard.classList.remove('text-slate-600');
+        btnWebsite.classList.remove('bg-pk-navy', 'text-white', 'shadow-sm');
+        btnWebsite.classList.add('text-slate-600');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        dashboardView.classList.add('hidden');
+        websiteView.classList.remove('hidden');
+        navLinks.classList.remove('xl:hidden');
+        navLinks.classList.add('xl:flex');
+
+        btnWebsite.classList.add('bg-pk-navy', 'text-white', 'shadow-sm');
+        btnWebsite.classList.remove('text-slate-600');
+        btnDashboard.classList.remove('bg-pk-navy', 'text-white', 'shadow-sm');
+        btnDashboard.classList.add('text-slate-600');
+      }
+      lucide.createIcons();
+    }
+
+    // 2. INTERACTIVE DUAL-SENSOR FUSION SIMULATOR
+    function applyPreset(type) {
+      const perclos = document.getElementById('sim-perclos');
+      const imu = document.getElementById('sim-imu');
+      const mirror = document.getElementById('sim-mirror');
+      const dark = document.getElementById('sim-dark');
+      const offline = document.getElementById('sim-offline');
+
+      if (type === 'normal') {
+        perclos.value = 15;
+        imu.value = 5;
+        mirror.checked = false;
+        dark.checked = false;
+        offline.checked = false;
+      } else if (type === 'mirror') {
+        perclos.value = 25;
+        imu.value = 30;
+        mirror.checked = true;
+        dark.checked = false;
+        offline.checked = false;
+      } else if (type === 'microsleep') {
+        perclos.value = 84;
+        imu.value = 34;
+        mirror.checked = false;
+        dark.checked = true;
+        offline.checked = true;
+      }
+      updateSimulator();
+    }
+
+    function updateSimulator() {
+      const perclos = parseInt(document.getElementById('sim-perclos').value, 10);
+      const imu = parseInt(document.getElementById('sim-imu').value, 10);
+      const isMirror = document.getElementById('sim-mirror').checked;
+      const isDark = document.getElementById('sim-dark').checked;
+      const isOffline = document.getElementById('sim-offline').checked;
+
+      // Update Labels
+      document.getElementById('val-perclos').textContent = `${perclos}% ${perclos > 65 ? '(Mata Terpejam!)' : '(Normal)'}`;
+      document.getElementById('val-imu').textContent = `${imu}° ${imu > 25 ? '(Kepala Menunduk!)' : '(Tegak)'}`;
+
+      // IR 940nm & Connectivity Badges
+      const badgeIr = document.getElementById('badge-ir');
+      const badgeConn = document.getElementById('badge-conn');
+      const outLog = document.getElementById('out-log');
+
+      if (isDark) {
+        badgeIr.classList.remove('hidden');
+      } else {
+        badgeIr.classList.add('hidden');
+      }
+
+      if (isOffline) {
+        badgeConn.textContent = '100% OFFLINE LOCAL';
+        badgeConn.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold';
+        outLog.textContent = 'BUFFER LOKAL';
+        outLog.className = 'font-display font-bold text-sm text-amber-300 mt-1';
+      } else {
+        badgeConn.textContent = 'MQTT ONLINE';
+        badgeConn.className = 'px-2.5 py-1 rounded-full bg-pk-mint/20 border border-pk-mint/40 text-pk-mint text-[11px] font-bold';
+        outLog.textContent = 'TERKIRIM';
+        outLog.className = 'font-display font-bold text-sm text-pk-mint mt-1';
+      }
+
+      // Sensor Fusion Decision Logic
+      const outputCard = document.getElementById('sim-output-card');
+      const statusDot = document.getElementById('sim-status-dot');
+      const decisionBadge = document.getElementById('sim-decision-badge');
+      const decisionTitle = document.getElementById('sim-decision-title');
+      const decisionDesc = document.getElementById('sim-decision-desc');
+      const outHaptic = document.getElementById('out-haptic');
+      const outBuzzer = document.getElementById('out-buzzer');
+
+      // Case 1: True Microsleep (High PERCLOS + Head Nod OR Extreme Eye Closure)
+      if ((perclos > 65 && imu > 25 && !isMirror) || perclos >= 80) {
+        outputCard.className = 'lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-rose-950 text-white shadow-xl flex flex-col justify-between border-2 border-rose-500 transition-all';
+        statusDot.className = 'w-3 h-3 rounded-full bg-rose-500 animate-ping';
+        decisionBadge.textContent = 'BAHAYA: MICROSLEEP TERKONFIRMASI';
+        decisionBadge.className = 'inline-block px-2.5 py-0.5 rounded-md bg-rose-500 text-white font-extrabold text-xs uppercase mb-1.5';
+        decisionTitle.textContent = 'Intervensi Getar Kerah & Buzzer Aktif!';
+        decisionDesc.textContent = `Verifikasi ganda mendeteksi kelopak mata tertutup (${perclos}%) dan kemiringan kepala (${imu}°). Klip langsung bergetar kuat di kerah baju secara lokal${isOffline ? ' tanpa koneksi internet' : ''}.`;
+        outHaptic.textContent = 'GETAR 100% AKTIF';
+        outHaptic.className = 'font-display font-bold text-sm text-rose-400 mt-1 animate-vibrate';
+        outBuzzer.textContent = 'ALARM NYARING';
+        outBuzzer.className = 'font-display font-bold text-sm text-rose-400 mt-1';
+      } 
+      // Case 2: Mirror Check / Bumpy Road (False Alarm Suppressed!)
+      else if (isMirror || (imu > 25 && perclos <= 45)) {
+        outputCard.className = 'lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-pk-navy text-white shadow-xl flex flex-col justify-between border-2 border-pk-cyan transition-all';
+        statusDot.className = 'w-3 h-3 rounded-full bg-pk-cyan';
+        decisionBadge.textContent = 'FALSE ALARM DITEKAN (SENSOR FUSION)';
+        decisionBadge.className = 'inline-block px-2.5 py-0.5 rounded-md bg-pk-cyan text-white font-extrabold text-xs uppercase mb-1.5';
+        decisionTitle.textContent = 'Gerak Berkendara Wajar (Cek Spion)';
+        decisionDesc.textContent = `Sensor IMU membaca perubahan sudut kepala (${imu}°), namun Kamera AI memverifikasi mata tetap terbuka (${perclos}%). Sistem menahan alarm agar pengemudi tidak terganggu.`;
+        outHaptic.textContent = 'STANDBY (0%)';
+        outHaptic.className = 'font-display font-bold text-sm text-pk-mint mt-1';
+        outBuzzer.textContent = 'SENYAP';
+        outBuzzer.className = 'font-display font-bold text-sm text-slate-200 mt-1';
+      } 
+      // Case 3: Early Fatigue Warning
+      else if (perclos > 50 || imu > 20) {
+        outputCard.className = 'lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-pk-navy text-white shadow-xl flex flex-col justify-between border-2 border-amber-400 transition-all';
+        statusDot.className = 'w-3 h-3 rounded-full bg-amber-400';
+        decisionBadge.textContent = 'WASPADA: GEJALA KELELAHAN AWAL';
+        decisionBadge.className = 'inline-block px-2.5 py-0.5 rounded-md bg-amber-400 text-pk-navy font-extrabold text-xs uppercase mb-1.5';
+        decisionTitle.textContent = 'Getaran Ringan Pengingat Fokus';
+        decisionDesc.textContent = `Frekuensi kedipan mata mulai melambat (${perclos}%). Klip memberikan getaran ringan bertahap dan mencatat log kelelahan awal di Dashboard K3.`;
+        outHaptic.textContent = 'GETAR RINGAN (45%)';
+        outHaptic.className = 'font-display font-bold text-sm text-amber-300 mt-1';
+        outBuzzer.textContent = 'BEEP HALUS';
+        outBuzzer.className = 'font-display font-bold text-sm text-amber-300 mt-1';
+      }
+      // Case 4: Normal Safe Driving
+      else {
+        outputCard.className = 'lg:col-span-6 rounded-3xl p-6 sm:p-8 bg-pk-navy text-white shadow-xl flex flex-col justify-between border-2 border-pk-sage/40 transition-all';
+        statusDot.className = 'w-3 h-3 rounded-full bg-pk-mint';
+        decisionBadge.textContent = 'KONDISI PENGEMUDI AMAN';
+        decisionBadge.className = 'inline-block px-2.5 py-0.5 rounded-md bg-pk-mint text-pk-navy font-extrabold text-xs uppercase mb-1.5';
+        decisionTitle.textContent = 'Pengemudi Fokus & Waspada';
+        decisionDesc.textContent = `Kamera AI membaca mata terbuka normal (${perclos}%) dan sudut kepala tegak (${imu}°). Klip kerah dalam mode siaga hemat daya.`;
+        outHaptic.textContent = 'STANDBY (0%)';
+        outHaptic.className = 'font-display font-bold text-sm text-pk-mint mt-1';
+        outBuzzer.textContent = 'SENYAP';
+        outBuzzer.className = 'font-display font-bold text-sm text-slate-200 mt-1';
+      }
+    }
+
+    // 3. DASHBOARD K3 FLEET DATA & INTERACTIVITY
+    let fleetData = [
+      {
+        id: 'TRK-01',
+        plate: 'B 9412 TYX',
+        driver: 'Ahmad Fauzi',
+        route: 'Cirebon – Surabaya',
+        hours: 3.8,
+        perclos: 76,
+        imu: 28,
+        status: 'ALERT',
+        clipStatus: 'Terpasang (92% Bat)',
+        tamper: false,
+        conn: 'Online MQTT',
+        hourly: [18, 24, 35, 52, 68, 76],
+        rec: 'Durasi mengemudi mendekati batas 4 jam UU LLAJ dan terdeteksi gejala kantuk berat. Segera arahkan menepi ke Rest Area KM 166 minimal 30 menit.'
+      },
+      {
+        id: 'TRK-02',
+        plate: 'D 8821 KLM',
+        driver: 'Slamet Riyadi',
+        route: 'Bandung – Semarang',
+        hours: 2.1,
+        perclos: 16,
+        imu: 6,
+        status: 'SAFE',
+        clipStatus: 'Terpasang (88% Bat)',
+        tamper: false,
+        conn: 'Online MQTT',
+        hourly: [12, 14, 15, 16, 15, 16],
+        rec: 'Kondisi pengemudi sangat prima. Jadwal istirahat reguler berikutnya dalam 1 jam 50 menit.'
+      },
+      {
+        id: 'TRK-03',
+        plate: 'E 8155 PQR',
+        driver: 'Dedi Kurniawan',
+        route: 'Cikarang – Malang',
+        hours: 3.4,
+        perclos: 29,
+        imu: 11,
+        status: 'TAMPER',
+        clipStatus: 'Klip Dilepas (TTP223)',
+        tamper: true,
+        conn: 'Offline Buffer Synced',
+        hourly: [15, 20, 22, 26, 28, 29],
+        rec: 'Sensor kapasitif TTP223 mendeteksi klip kerah dilepas pada menit ke-12 lalu. Hubungi pengemudi untuk memastikan klip kembali terpasang sebelum melanjutkan perjalanan.'
+      },
+      {
+        id: 'TRK-04',
+        plate: 'L 9034 UVW',
+        driver: 'Bambang Sutrisno',
+        route: 'Surabaya – Cirebon',
+        hours: 1.5,
+        perclos: 14,
+        imu: 4,
+        status: 'SAFE',
+        clipStatus: 'Terpasang (96% Bat)',
+        tamper: false,
+        conn: 'Online MQTT',
+        hourly: [10, 11, 12, 14, 13, 14],
+        rec: 'Pengemudi baru memulai shift malam dalam kondisi segar. Semua sensor berfungsi optimal.'
+      },
+      {
+        id: 'TRK-05',
+        plate: 'B 9701 FGH',
+        driver: 'Rudi Hartono',
+        route: 'Cirebon – Semarang',
+        hours: 3.9,
+        perclos: 62,
+        imu: 23,
+        status: 'ALERT',
+        clipStatus: 'Terpasang (81% Bat)',
+        tamper: false,
+        conn: 'Offline Buffer Synced',
+        hourly: [15, 22, 31, 44, 55, 62],
+        rec: 'Mendekati batas maksimal 4 jam mengemudi berturut-turut (UU No. 22/2009). Sistem telah memberi getaran ringan; jadwalkan istirahat di exit tol terdekat.'
+      },
+      {
+        id: 'TRK-06',
+        plate: 'E 9210 JKL',
+        driver: 'Agus Setiawan',
+        route: 'Bandung – Surabaya',
+        hours: 2.6,
+        perclos: 19,
+        imu: 7,
+        status: 'SAFE',
+        clipStatus: 'Terpasang (90% Bat)',
+        tamper: false,
+        conn: 'Online MQTT',
+        hourly: [14, 15, 17, 18, 19, 19],
+        rec: 'Tingkat kewaspadaan stabil. Tidak ada catatan microsleep sepanjang koridor Tol Cipali.'
+      }
+    ];
+
+    let currentFilter = 'ALL';
+    let alertCount = 3;
+
+    function renderFleetTable(filter = 'ALL') {
+      const tbody = document.getElementById('fleet-table-body');
+      tbody.innerHTML = '';
+
+      const filtered = fleetData.filter(item => {
+        if (filter === 'ALL') return true;
+        if (filter === 'TAMPER') return item.tamper;
+        return item.status === filter;
+      });
+
+      filtered.forEach(truck => {
+        const pct = Math.min(100, Math.round((truck.hours / 4.0) * 100));
+        const barColor = truck.hours >= 3.5 ? 'bg-rose-500' : (truck.hours >= 2.8 ? 'bg-amber-400' : 'bg-pk-sage');
+
+        let statusBadge = '';
+        if (truck.status === 'ALERT') {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-bold"><span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping"></span>Alert Kantuk</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-pk-mint/20 text-pk-navy text-xs font-bold"><span class="w-1.5 h-1.5 rounded-full bg-pk-sage"></span>Aman</span>`;
+        }
+
+        const clipBadge = truck.tamper
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>${truck.clipStatus}</span>`
+          : `<span class="text-xs font-semibold text-slate-700">${truck.clipStatus}</span>`;
+
+        const connBadge = truck.conn.includes('Offline')
+          ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>${truck.conn}</span>`
+          : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-pk-teal"><i data-lucide="wifi" class="w-3.5 h-3.5"></i>${truck.conn}</span>`;
+
+        const row = `
+          <tr class="hover:bg-pk-slateBg/70 transition-colors">
+            <td class="py-4 px-4">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-1 rounded-md bg-pk-navy text-white font-display font-bold text-xs">${truck.plate}</span>
+                <div>
+                  <p class="font-bold text-slate-900">${truck.driver}</p>
+                  <p class="text-[11px] text-slate-400">${truck.id}</p>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4 text-xs font-semibold text-slate-700">${truck.route}</td>
+            <td class="py-4 px-4">
+              <div class="w-36">
+                <div class="flex justify-between text-[11px] font-bold mb-1">
+                  <span class="text-slate-700">${truck.hours} / 4.0 Jam</span>
+                  <span class="${truck.hours >= 3.5 ? 'text-rose-600' : 'text-slate-500'}">${pct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-4 px-4">
+              <div class="space-y-1">
+                ${statusBadge}
+                <p class="text-[11px] text-slate-500">PERCLOS: <strong>${truck.perclos}%</strong> • IMU: <strong>${truck.imu}°</strong></p>
+              </div>
+            </td>
+            <td class="py-4 px-4">${clipBadge}</td>
+            <td class="py-4 px-4">${connBadge}</td>
+            <td class="py-4 px-4 text-right">
+              <button onclick="openDriverModal('${truck.id}')" class="px-3 py-1.5 rounded-xl bg-pk-slateBg hover:bg-pk-navy hover:text-white text-pk-navy font-bold text-xs border border-slate-200 transition">
+                Detail
+              </button>
+            </td>
+          </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', row);
+      });
+      lucide.createIcons();
+    }
+
+    function filterFleet(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.fleet-filter-btn').forEach(btn => {
+        btn.className = 'fleet-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      if (activeBtn) {
+        activeBtn.className = 'fleet-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-pk-navy text-white';
+      }
+      renderFleetTable(filter);
+    }
+
+    function triggerMicrosleepSimulation() {
+      // Increment alert counter
+      alertCount += 1;
+      document.getElementById('kpi-alert-count').innerHTML = `${alertCount} <span class="text-xs font-semibold text-slate-500">Hari Ini</span>`;
+      
+      // Update first truck to critical state
+      fleetData[0].perclos = 82;
+      fleetData[0].imu = 31;
+      fleetData[0].status = 'ALERT';
+      fleetData[0].hourly = [22, 30, 45, 61, 74, 82];
+      renderFleetTable(currentFilter);
+
+      // Show live emergency banner
+      const banner = document.getElementById('live-alert-banner');
+      banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      lucide.createIcons();
+    }
+
+    function dismissAlertBanner() {
+      document.getElementById('live-alert-banner').classList.add('hidden');
+    }
+
+    // 4. DRIVER ANALYTICS MODAL
+    function openDriverModal(truckId) {
+      const truck = fleetData.find(t => t.id === truckId);
+      if (!truck) return;
+
+      document.getElementById('modal-plate').textContent = truck.plate;
+      document.getElementById('modal-driver-name').textContent = truck.driver;
+      document.getElementById('modal-route').textContent = `Rute: ${truck.route} • Durasi Kemudi: ${truck.hours} Jam`;
+      document.getElementById('modal-recommendation').textContent = truck.rec;
+
+      const badge = document.getElementById('modal-status-badge');
+      if (truck.status === 'ALERT') {
+        badge.textContent = 'Peringatan Kantuk';
+        badge.className = 'px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs';
+      } else if (truck.tamper) {
+        badge.textContent = 'Klip Dilepas (TTP223)';
+        badge.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs';
+      } else {
+        badge.textContent = 'Kondisi Aman';
+        badge.className = 'px-3 py-1 rounded-full bg-pk-mint/25 text-pk-navy font-bold text-xs';
+      }
+
+      // Render 6 hourly bars
+      const chartContainer = document.getElementById('modal-chart-bars');
+      chartContainer.innerHTML = '';
+      const labels = ['Jam 1', 'Jam 2', 'Jam 3', 'Jam 4', 'Jam 5', 'Saat Ini'];
+      truck.hourly.forEach((val, idx) => {
+        const barColor = val >= 65 ? 'bg-rose-500' : (val >= 45 ? 'bg-amber-400' : 'bg-pk-teal');
+        chartContainer.insertAdjacentHTML('beforeend', `
+          <div class="flex flex-col items-center h-full justify-end">
+            <span class="text-[11px] font-bold text-slate-700 mb-1">${val}%</span>
+            <div class="w-full max-w-[36px] ${barColor} rounded-t-lg transition-all" style="height: ${val}%"></div>
+            <span class="text-[10px] text-slate-500 mt-1.5 font-medium">${labels[idx]}</span>
+          </div>
+        `);
+      });
+
+      document.getElementById('driver-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDriverModal() {
+      document.getElementById('driver-modal').classList.add('hidden');
+    }
+
+    // 5. NEWS ARTICLE MODAL
+    const newsArticles = [
+      {
+        tag: 'Riset Keselamatan',
+        title: 'Mengapa Microsleep 3 Detik di Tol Trans Jawa Berakibat Fatal bagi Truk Logistik?',
+        meta: 'Tim Riset K3 Peeper Keeper • Analisis Koridor Cirebon – Surabaya',
+        paragraphs: [
+          'Data keselamatan transportasi darat menunjukkan bahwa mayoritas kecelakaan tabrak belakang yang melibatkan truk angkutan barang di jalan tol lurus seperti Tol Cipali terjadi pada jam rawan dini hari (pukul 01.00 – 05.00 WIB).',
+          'Ketika pengemudi mengalami microsleep selama 3 detik pada kecepatan 85 km/jam, kendaraan seberat puluhan ton melaju sejauh lebih dari 70 meter tanpa kendali sadar. Pada kondisi ini, mengandalkan konsumsi kopi atau alarm bunyi beep dari kamera dashboard tunggal sering tidak efektif karena tertutup suara bising mesin diesel.',
+          'Peeper Keeper mengatasi celah ini melalui stimulasi taktil (getaran fisik langsung di kerah baju) yang terverifikasi oleh kamera AI dan sensor kemiringan kepala IMU secara real-time.'
+        ]
+      },
+      {
+        tag: 'Regulasi UU LLAJ',
+        title: 'Kepatuhan Batas Mengemudi 4 Jam Berturut-Turut dengan Analitik Dashboard K3',
+        meta: 'Kepatuhan UU No. 22 Tahun 2009 Pasal 90 • Manajemen Armada B2B',
+        paragraphs: [
+          'Sesuai Undang-Undang Nomor 22 Tahun 2009 tentang Lalu Lintas dan Angkutan Jalan (UU LLAJ) Pasal 90, waktu kerja pengemudi kendaraan bermotor umum/barang paling lama adalah 8 jam sehari, dan setelah mengemudi selama 4 jam berturut-turut wajib beristirahat paling singkat 30 menit.',
+          'Dalam praktik operasional ekspedisi antarkota, manajer armada sering kesulitan memantau kapan pengemudi mulai mengalami penurunan kewaspadaan sebelum mencapai batas 4 jam tersebut.',
+          'Melalui Dashboard K3 Peeper Keeper, tim HSE/K3 perusahaan menerima rekap indeks kelelahan pengemudi secara berkala sehingga rotasi shift dan jadwal singgah di rest area dapat diatur secara objektif.'
+        ]
+      },
+      {
+        tag: 'Privasi & Edge AI',
+        title: 'Menjaga Kepercayaan Pengemudi: Pemrosesan Wajah On-Device Tanpa Simpan Video',
+        meta: 'Kepatuhan UU No. 27 Tahun 2022 (UU PDP) • Ergonomi & Penerimaan Pengguna',
+        paragraphs: [
+          'Salah satu hambatan terbesar adopsi teknologi pemantau pengemudi (DMS) di lapangan adalah resistensi sopir yang merasa diawasi secara terus-menerus oleh kamera kabin.',
+          'Peeper Keeper dirancang dengan prinsip Privacy-by-Design menggunakan arsitektur On-Device Edge AI pada modul ESP32-S3. Seluruh perhitungan rasio kelopak mata (PERCLOS) dilakukan langsung di dalam chip kamera tanpa merekam atau mengirimkan video wajah mentah ke server cloud.',
+          'Data yang dikirimkan ke Dashboard K3 hanyalah metadata numerik status kewaspadaan dan notifikasi kepatuhan pemakaian klip (TTP223), sehingga selaras dengan Undang-Undang Perlindungan Data Pribadi (UU PDP).'
+        ]
+      }
+    ];
+
+    function openNewsModal(idx) {
+      const article = newsArticles[idx];
+      if (!article) return;
+      document.getElementById('news-modal-tag').textContent = article.tag;
+      document.getElementById('news-modal-title').textContent = article.title;
+      document.getElementById('news-modal-meta').textContent = article.meta;
+      document.getElementById('news-modal-body').innerHTML = article.paragraphs.map(p => `<p>${p}</p>`).join('');
+      document.getElementById('news-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNewsModal() {
+      document.getElementById('news-modal').classList.add('hidden');
+    }
+
+    // 6. B2B PILOT FORM SUBMISSION HANDLER
+    function handlePilotSubmit(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('pilot-form-feedback');
+      feedback.textContent = '✓ Permintaan 30-Day Fleet Pilot berhasil dicatat! Tim B2B Peeper Keeper akan menghubungi Anda.';
+      e.target.reset();
+    }
+
+    // Initialize default table & simulator state
+    renderFleetTable('ALL');
+    updateSimulator();
+  </script>
+</body>
+</html>
